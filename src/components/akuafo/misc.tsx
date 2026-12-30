@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Star, Inbox, Heart } from 'lucide-react'
+import { Star, Inbox, Heart, Search, Sprout } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useApp } from './store'
@@ -71,9 +71,9 @@ export function EmptyState({
   subtitle?: string
   action?: React.ReactNode
 }) {
-  const Icon = icon === 'heart' ? Heart : icon === 'search' ? Inbox : icon === 'leaf' ? Inbox : Inbox
+  const Icon = icon === 'heart' ? Heart : icon === 'search' ? Search : icon === 'leaf' ? Sprout : Inbox
   return (
-    <div className="flex flex-col items-center justify-center text-center py-16 px-6 rounded-3xl border border-dashed border-[#DDE5DE] bg-card/60">
+    <div className="flex flex-col items-center justify-center text-center py-16 px-6 rounded-3xl border border-dashed border-[#DDE5DE] dark:border-[#2C5236] bg-card/60">
       <span className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-[#2E7D32] dark:text-[#6FBF73]">
         <Icon size={28} strokeWidth={1.6} />
       </span>

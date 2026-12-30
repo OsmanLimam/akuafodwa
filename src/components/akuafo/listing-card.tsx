@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import React from 'react'
 import Image from 'next/image'
-import { MapPin, Heart, Pin } from 'lucide-react'
+import { MapPin, Heart, Pin, Sprout } from 'lucide-react'
 import { api } from '@/lib/api'
 import { formatGHS, timeAgo } from '@/lib/constants'
 import { categoryColor } from '@/lib/category-colors'
@@ -67,7 +67,10 @@ export function ListingCard({
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">No photo</div>
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 text-muted-foreground">
+            <Sprout size={26} strokeWidth={1.5} className="text-[#2E7D32]/50 dark:text-[#6FBF73]/60" />
+            <span className="text-xs">No photo yet</span>
+          </div>
         )}
         <span
           className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-semibold shadow-sm ring-1 ring-inset ring-black/5 backdrop-blur-sm"
