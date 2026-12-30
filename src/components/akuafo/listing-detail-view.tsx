@@ -17,6 +17,9 @@ import {
   Pin,
   Link2,
   Flag,
+  ChevronLeft,
+  ChevronRight,
+  Sprout,
 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { formatGHS, timeAgo } from '@/lib/constants'
@@ -83,6 +86,14 @@ export function ListingDetailView({ id }: { id: string }) {
   }, [id])
 
   const isOwner = user && listing && user.id === listing.seller.id
+
+  // Cycle the photo gallery; wraps around at both ends.
+  const cycleImage = (dir: 1 | -1) => {
+    setActiveImage((i) => {
+      const count = listing?.images.length ?? 0
+      return count > 0 ? (i + dir + count) % count : 0
+    })
+  }
 
   const doToggleFavorite = async () => {
     try {
@@ -190,7 +201,22 @@ export function ListingDetailView({ id }: { id: string }) {
       <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         {/* Gallery */}
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted shadow-md">
+          <div
+            className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            tabIndex={0}
+            role="region"
+            aria-label="Listing photos"
+            onKeyDown={(e) => {
+              if (listing.images.length < 2) return
+              if (e.key === 'ArrowLeft') {
+                e.preventDefault()
+                cycleImage(-1)
+              } else if (e.key === 'ArrowRight') {
+                e.preventDefault()
+                cycleImage(1)
+              }
+            }}
+          >
             {listing.images[activeImage] ? (
               <Image
                 src={listing.images[activeImage].url}
@@ -201,7 +227,10 @@ export function ListingDetailView({ id }: { id: string }) {
                 className="object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-muted-foreground">No photo</div>
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+                <Sprout size={34} strokeWidth={1.4} className="text-[#2E7D32]/50 dark:text-[#6FBF73]/60" />
+                <span className="text-sm">No photo yet</span>
+              </div>
             )}
             {sold && (
               <div className="absolute inset-0 flex items-center justify-center bg-[#124116]/60 backdrop-blur-[2px]">
@@ -216,6 +245,32 @@ export function ListingDetailView({ id }: { id: string }) {
                   Removed by AkuafoDwa admins
                 </span>
               </div>
+            )}
+            {listing.images.length > 1 && !takedown && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => cycleImage(-1)}
+                  aria-label="Previous photo"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#124116] shadow-md backdrop-blur transition hover:bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => cycleImage(1)}
+                  aria-label="Next photo"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#124116] shadow-md backdrop-blur transition hover:bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ChevronRight size={20} />
+                </button>
+                <span
+                  aria-live="polite"
+                  className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur"
+                >
+                  {activeImage + 1} / {listing.images.length}
+                </span>
+              </>
             )}
           </div>
           {listing.images.length > 1 && (
@@ -318,7 +373,7 @@ export function ListingDetailView({ id }: { id: string }) {
                     {listing.seller.name}
                     {listing.seller.identityStatus === 'VERIFIED' && (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 shrink-0"
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 shrink-0 dark:bg-emerald-900/40 dark:border-emerald-700/60 dark:text-emerald-300"
                         title="This seller completed our identity verification."
                       >
                         <BadgeCheck size={13} /> Identity verified
@@ -519,6 +574,10 @@ export function OfferDialog({
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
+  // Honour the seller's minimum order: open at it when set, and stop buyers
+  // from submitting offers below it or above the quantity available.
+  const minOrder = listing.minOrder ?? 0
+
   const effectivePrice = useMemo(() => {
     const p = parseFloat(price)
     return isNaN(p) || p <= 0 ? listing.price : p
@@ -529,13 +588,25 @@ export function OfferDialog({
     return isNaN(q) ? 0 : q * effectivePrice
   }, [quantity, effectivePrice])
 
+  const qtyNum = parseFloat(quantity)
+  const quantityError = useMemo(() => {
+    if (isNaN(qtyNum) || qtyNum <= 0) return null
+    if (minOrder > 0 && qtyNum < minOrder) {
+      return `Minimum order is ${minOrder} ${listing.unit}.`
+    }
+    if (qtyNum > listing.quantity) {
+      return `Only ${listing.quantity} ${listing.unit} available.`
+    }
+    return null
+  }, [qtyNum, minOrder, listing.unit, listing.quantity])
+
   useEffect(() => {
     if (open) {
-      setQuantity('1')
+      setQuantity(minOrder > 0 ? String(minOrder) : '1')
       setPrice('')
       setMessage('')
     }
-  }, [open])
+  }, [open, minOrder])
 
   const submit = async () => {
     setBusy(true)
@@ -582,6 +653,19 @@ export function OfferDialog({
                 onChange={(e) => setQuantity(e.target.value)}
                 className="mt-1.5 bg-background"
               />
+              {quantityError ? (
+                <p className="mt-1.5 text-xs font-medium text-[#D32F2F] dark:text-[#E4574E]" role="alert">
+                  {quantityError}
+                </p>
+              ) : minOrder > 0 ? (
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Minimum order {minOrder} {listing.unit} · {listing.quantity} {listing.unit} available
+                </p>
+              ) : (
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  {listing.quantity} {listing.unit} available
+                </p>
+              )}
             </div>
             <div>
               <Label htmlFor="offer-price">Your price (GH₵ / {listing.unit})</Label>
@@ -619,7 +703,7 @@ export function OfferDialog({
         <DialogFooter>
           <Button
             onClick={submit}
-            disabled={busy || !parseFloat(quantity) || !effectivePrice}
+            disabled={busy || !parseFloat(quantity) || !effectivePrice || quantityError !== null}
             className="w-full rounded-full bg-[#1B5E20] font-semibold text-[#FFFDF5] hover:bg-[#124116] h-11"
           >
             {busy ? 'Sending…' : `${t('send_offer')} 🤝`}
