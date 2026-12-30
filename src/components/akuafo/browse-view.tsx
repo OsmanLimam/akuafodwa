@@ -135,9 +135,22 @@ export function BrowseView() {
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder={t('search_placeholder')}
-                    className="h-12 rounded-full border-transparent bg-[#FFFDF5]! pl-11 pr-4 text-[15px] text-[#1F2937] placeholder:text-[#52605A]/70 shadow-lg focus-visible:ring-[#FBC02D]"
+                    className="h-12 rounded-full border-transparent bg-[#FFFDF5]! pl-11 pr-11 text-[15px] text-[#1F2937] placeholder:text-[#52605A]/70 shadow-lg focus-visible:ring-[#FBC02D]"
                     aria-label="Search the market"
                   />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchInput('')
+                        setFilters((f) => (f.q ? { ...f, q: '', page: 1 } : f))
+                      }}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full text-[#52605A] hover:bg-black/5 hover:text-[#1F2937] outline-none focus-visible:ring-2 focus-visible:ring-[#FBC02D]"
+                      aria-label="Clear search"
+                    >
+                      <X size={15} />
+                    </button>
+                  )}
                 </div>
                 <Button
                   type="submit"
@@ -353,25 +366,32 @@ export function BrowseView() {
                 >
                   <ChevronLeft size={17} />
                 </Button>
-                {Array.from({ length: pages }).slice(0, 9).map((_, i) => {
-                  const p = i + 1
-                  return (
+                {pageList(filters.page, pages).map((entry, i) =>
+                  entry === '…' ? (
+                    <span
+                      key={`gap-${i}`}
+                      aria-hidden="true"
+                      className="inline-flex h-9 items-center px-1.5 text-sm text-muted-foreground"
+                    >
+                      …
+                    </span>
+                  ) : (
                     <button
-                      key={p}
-                      onClick={() => goToPage(p)}
+                      key={entry}
+                      onClick={() => goToPage(entry)}
                       className={cn(
                         'h-9 w-9 rounded-full text-sm font-medium transition-colors',
-                        p === filters.page
+                        entry === filters.page
                           ? 'bg-[#1B5E20] text-[#FFFDF5]'
                           : 'text-[#124116] dark:text-[#6FBF73] hover:bg-[#FBC02D]/30 dark:hover:bg-[#FBC02D]/20'
                       )}
-                      aria-label={`Page ${p}`}
-                      aria-current={p === filters.page ? 'page' : undefined}
+                      aria-label={`Page ${entry}`}
+                      aria-current={entry === filters.page ? 'page' : undefined}
                     >
-                      {p}
+                      {entry}
                     </button>
                   )
-                })}
+                )}
                 <Button
                   variant="outline"
                   size="icon"
@@ -506,6 +526,20 @@ export function BrowseView() {
       </section>
     </div>
   )
+}
+
+/** Windowed page list with ellipsis gaps so deep pages stay reachable.
+ *  e.g. current 15 of 20 → 1, …, 14, 15, 16, …, 20 */
+function pageList(current: number, total: number): (number | '…')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const out: (number | '…')[] = [1]
+  const start = Math.max(2, current - 1)
+  const end = Math.min(total - 1, current + 1)
+  if (start > 2) out.push('…')
+  for (let p = start; p <= end; p++) out.push(p)
+  if (end < total - 1) out.push('…')
+  out.push(total)
+  return out
 }
 
 function CategoryChip({

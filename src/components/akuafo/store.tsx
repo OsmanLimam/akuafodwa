@@ -226,6 +226,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // Give every view its own browser tab title.
+  useEffect(() => {
+    const titles: Record<Route['name'], string> = {
+      browse: "AkuafoDwa: Ghana's Farmers Market Online",
+      listing: 'Listing — AkuafoDwa',
+      sell: 'Sell your produce — AkuafoDwa',
+      'my-listings': 'My listings — AkuafoDwa',
+      inbox: 'Offers — AkuafoDwa',
+      favorites: 'Saved — AkuafoDwa',
+      profile: 'My profile — AkuafoDwa',
+      admin: 'Admin dashboard — AkuafoDwa',
+    }
+    document.title = titles[route.name]
+  }, [route.name])
+
   // Initial loads
   useEffect(() => {
     refreshUser()
