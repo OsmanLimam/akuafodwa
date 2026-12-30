@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import { MapPin, Heart, Pin, Sprout } from 'lucide-react'
 import { api } from '@/lib/api'
