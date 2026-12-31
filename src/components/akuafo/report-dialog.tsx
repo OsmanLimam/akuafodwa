@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { CheckCircle2, Flag, Loader2, ShieldAlert } from 'lucide-react'
 import { api, ApiError } from '@/lib/api'
 import type { StringKey } from '@/lib/i18n'
