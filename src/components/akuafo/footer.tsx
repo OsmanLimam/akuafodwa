@@ -7,7 +7,7 @@ import { useApp } from './store'
 import { SocialIconsRow } from './social-buttons'
 
 export function Footer() {
-  const { navigate, t } = useApp()
+  const { navigate, t, user } = useApp()
   return (
     <footer className="mt-auto bg-[#124116] text-[#FFFDF5]/80">
       <div className="h-1.5 kente-stripes" aria-hidden="true" />
@@ -16,9 +16,9 @@ export function Footer() {
           <div>
             <div className="flex items-center gap-2.5">
               <span className="relative h-9 w-9 rounded-lg overflow-hidden ring-1 ring-[#FBC02D]/30">
-                <Image src="/logo.png" alt="AkuafoDwa logo" fill sizes="36px" className="object-cover" />
+                <Image src="/logo.svg" alt="AkuafoDwa logo" fill sizes="36px" className="object-cover" />
               </span>
-              <span className="font-display text-xl font-bold text-[#FFFDF5]">
+              <span className="font-brand text-xl font-bold text-[#FFFDF5]">
                 Akuafo<span className="italic text-[#FBC02D]">Dwa</span>
               </span>
             </div>
@@ -31,17 +31,24 @@ export function Footer() {
           </div>
 
           <nav aria-label="Footer">
-            <h3 className="font-display font-semibold text-[#FFFDF5] mb-3">Market</h3>
+            <h3 className="font-semibold text-[#FFFDF5] mb-3">Market</h3>
             <ul className="space-y-2 text-sm">
               <li><button onClick={() => navigate('/')} className="hover:text-[#FBC02D] transition-colors">{t('browse')}</button></li>
               <li><button onClick={() => navigate('/sell')} className="hover:text-[#FBC02D] transition-colors">{t('sell_produce')}</button></li>
               <li><button onClick={() => navigate('/favorites')} className="hover:text-[#FBC02D] transition-colors">{t('saved')}</button></li>
               <li><button onClick={() => navigate('/inbox')} className="hover:text-[#FBC02D] transition-colors">{t('offers')}</button></li>
+              {user?.role === 'ADMIN' && (
+                <li>
+                  <button onClick={() => navigate('/admin')} className="inline-flex items-center gap-1.5 hover:text-[#FBC02D] transition-colors">
+                    <ShieldCheck size={14} aria-hidden="true" /> Admin dashboard
+                  </button>
+                </li>
+              )}
             </ul>
           </nav>
 
           <div>
-            <h3 className="font-display font-semibold text-[#FFFDF5] mb-3">How AkuafoDwa works</h3>
+            <h3 className="font-semibold text-[#FFFDF5] mb-3">How AkuafoDwa works</h3>
             <ul className="space-y-2.5 text-sm text-[#FFFDF5]/60">
               <li className="flex gap-2">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-[#FBC02D]" />
@@ -67,7 +74,7 @@ export function Footer() {
               Privacy
             </a>
           </p>
-          <p className="font-display italic">“The market belongs to those who wake early.”</p>
+          <p className="font-brand italic">“The market belongs to those who wake early.”</p>
         </div>
       </div>
     </footer>

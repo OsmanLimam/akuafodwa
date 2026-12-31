@@ -42,9 +42,9 @@ function Wordmark() {
       aria-label="AkuafoDwa home"
     >
       <span className="relative h-10 w-10 rounded-xl overflow-hidden ring-2 ring-[#FBC02D]/40 group-hover:ring-[#FBC02D] transition-all shadow-lg">
-        <Image src="/logo.png" alt="AkuafoDwa logo, market basket with sprout" fill sizes="40px" className="object-cover" />
+        <Image src="/logo.svg" alt="AkuafoDwa logo, market basket" fill sizes="40px" className="object-cover" />
       </span>
-      <span className="font-display text-[1.15rem] leading-none font-bold tracking-tight text-[#FFFDF5] sm:text-[1.4rem]">
+      <span className="font-brand text-[1.15rem] leading-none font-bold tracking-tight text-[#FFFDF5] sm:text-[1.4rem]">
         Akuafo<span className="italic text-[#FBC02D]">Dwa</span>
       </span>
     </button>
@@ -247,7 +247,7 @@ export function Header() {
               <SheetContent side="right" className="bg-[#1B5E20] border-l-[#124116] text-[#FFFDF5] w-72 p-0">
                 <SheetHeader className="p-4 pb-2">
                   <SheetTitle className="text-left">
-                    <span className="font-display text-xl font-bold text-[#FFFDF5]">
+                    <span className="font-brand text-xl font-bold text-[#FFFDF5]">
                       Akuafo<span className="italic text-[#FBC02D]">Dwa</span>
                     </span>
                   </SheetTitle>
