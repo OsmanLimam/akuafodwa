@@ -234,7 +234,7 @@ export function ListingDetailView({ id }: { id: string }) {
             )}
             {sold && (
               <div className="absolute inset-0 flex items-center justify-center bg-[#124116]/60 backdrop-blur-[2px]">
-                <span className="font-display text-4xl font-bold italic text-[#FFFDF5] rotate-[-6deg] border-2 border-[#FFFDF5] rounded-xl px-6 py-2">
+                <span className="font-brand text-4xl font-bold italic text-cream rotate-[-6deg] border-2 border-cream rounded-xl px-6 py-2">
                   {t('sold_out')}
                 </span>
               </div>
@@ -266,7 +266,7 @@ export function ListingDetailView({ id }: { id: string }) {
                 </button>
                 <span
                   aria-live="polite"
-                  className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur"
+                  className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur"
                 >
                   {activeImage + 1} / {listing.images.length}
                 </span>
@@ -373,7 +373,7 @@ export function ListingDetailView({ id }: { id: string }) {
                     {listing.seller.name}
                     {listing.seller.identityStatus === 'VERIFIED' && (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 shrink-0 dark:bg-emerald-900/40 dark:border-emerald-700/60 dark:text-emerald-300"
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700 shrink-0 dark:bg-emerald-900/40 dark:border-emerald-700/60 dark:text-emerald-300"
                         title="This seller completed our identity verification."
                       >
                         <BadgeCheck size={13} /> Identity verified
@@ -541,7 +541,7 @@ function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string;
     <div className="flex items-center gap-3 rounded-xl bg-card border border-border px-3.5 py-2.5">
       <span className="text-[#2E7D32] dark:text-[#6FBF73]">{icon}</span>
       <div className="min-w-0">
-        <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+        <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
         <dd className="font-medium truncate">{value}</dd>
       </div>
     </div>

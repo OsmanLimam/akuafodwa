@@ -74,7 +74,7 @@ export function ListingCard({
           </div>
         )}
         <span
-          className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-semibold shadow-sm ring-1 ring-inset ring-black/5 backdrop-blur-sm"
+          className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-xs font-semibold shadow-sm ring-1 ring-inset ring-black/5 backdrop-blur-sm"
           style={{ color: categoryColor(listing.category.slug).color }}
         >
           <span
@@ -85,14 +85,14 @@ export function ListingCard({
           {listing.category.name}
         </span>
         {listing.isPremium && !sold && (
-          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#FBC02D] px-2.5 py-1 text-[11px] font-semibold text-[#1F2937] shadow-md">
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-xs font-semibold text-ink shadow-md">
             <Pin size={12} className="rotate-45" aria-hidden="true" />
             Premium
           </span>
         )}
         {sold && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#124116]/60 backdrop-blur-[2px]">
-            <span className="font-display text-3xl font-bold italic text-[#FFFDF5] rotate-[-6deg] border-2 border-[#FFFDF5] rounded-lg px-4 py-1">
+            <span className="font-brand text-3xl font-bold italic text-cream rotate-[-6deg] border-2 border-cream rounded-lg px-4 py-1">
               Sold
             </span>
           </div>
@@ -105,7 +105,7 @@ export function ListingCard({
           <span className="font-display text-lg font-bold text-[#1B5E20] dark:text-[#EDF7EE]">{formatGHS(listing.price)}</span>
           <span className="text-xs text-muted-foreground">/ {listing.unit}</span>
           {listing.priceNegotiable && (
-            <span className="ml-auto rounded-full bg-[#FBE5EA] dark:bg-[#9F1239]/30 px-2 py-0.5 text-[10px] font-medium text-[#9F1239] dark:text-[#F5A3BC]">
+            <span className="ml-auto rounded-full bg-[#FBE5EA] dark:bg-[#9F1239]/30 px-2 py-0.5 text-xs font-medium text-[#9F1239] dark:text-[#F5A3BC]">
               Negotiable
             </span>
           )}
@@ -130,7 +130,7 @@ export function ListingCard({
           )}
         </div>
         {listing.minOrder !== null && listing.minOrder > 0 && (
-          <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+          <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Package size={11} aria-hidden="true" className="shrink-0" />
             Min. order {listing.minOrder} {listing.unit}
           </p>

@@ -120,7 +120,7 @@ export function BrowseView() {
                 <Sprout size={14} />
                 Ghana&apos;s farmers market, online
               </p>
-              <h1 className="mt-5 font-display text-4xl md:text-6xl font-bold leading-[1.05] tracking-tight text-[#FFFDF5] text-balance">
+              <h1 className="mt-5 font-brand text-4xl md:text-6xl font-bold leading-[1.05] tracking-tight text-[#FFFDF5] text-balance">
                 {t('hero_line1')}{' '}
                 <em className="italic text-[#FBC02D]">{t('hero_line2')}</em>
               </h1>
@@ -186,7 +186,7 @@ export function BrowseView() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0C2410]/55 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-[#124116]/70 backdrop-blur px-4 py-3 text-[#FFFDF5]">
-                  <p className="font-display italic text-sm">&ldquo;Dwa a ɛdi kan&rdquo;: the first market of its kind.</p>
+                  <p className="font-brand italic text-sm">&ldquo;Dwa a ɛdi kan&rdquo;: the first market of its kind.</p>
                 </div>
               </div>
             </div>
@@ -243,7 +243,7 @@ export function BrowseView() {
                 <SlidersHorizontal size={15} className="mr-1.5" />
                 Filters
                 {activeFiltersCount > 0 && (
-                  <span className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1B5E20] text-[11px] font-bold text-[#FFFDF5]">
+                  <span className="ml-1.5 inline-flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -589,7 +589,7 @@ function CategoryChip({
       {label}
       {count !== undefined && count > 0 && (
         <span
-          className="rounded-full px-1.5 text-[10px] font-semibold"
+          className="rounded-full px-1.5 text-xs font-semibold"
           style={
             active
               ? { backgroundColor: 'rgba(255,255,255,0.28)' }

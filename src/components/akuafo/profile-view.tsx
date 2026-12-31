@@ -233,7 +233,7 @@ export function ProfileView() {
                       <Stars value={r.rating} />
                     </div>
                     {r.comment && <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">&ldquo;{r.comment}&rdquo;</p>}
-                    <p className="mt-1 text-[10px] text-muted-foreground/70">
+                    <p className="mt-1 text-xs text-muted-foreground/70">
                       on &ldquo;{r.listingTitle}&rdquo; · {timeAgo(r.createdAt)}
                     </p>
                   </div>
@@ -392,7 +392,7 @@ function IdentityVerificationSection({
             <p className="font-semibold flex items-center gap-1.5">
               <Lock size={12} /> How we handle your document
             </p>
-            <ul className="mt-1.5 space-y-1 list-disc list-inside text-[11px] text-[#124116]/85 dark:text-[#D7EED9]/85">
+            <ul className="mt-1.5 space-y-1 list-disc list-inside text-xs text-[#124116]/85 dark:text-[#D7EED9]/85">
               <li>Why we ask: to confirm you are a real person and protect buyers from fraud.</li>
               <li>What to upload: a clear photo or scan of one of the documents listed above.</li>
               <li>Who can see it: only trained AkuafoDwa review staff. It is never shown on your public profile and never shared with other users.</li>
@@ -414,27 +414,27 @@ function IdentityVerificationSection({
 function StatusPill({ status }: { status: string }) {
   if (status === 'VERIFIED') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 shrink-0">
+      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 shrink-0">
         <BadgeCheck size={12} /> Identity verified
       </span>
     )
   }
   if (status === 'PENDING') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 shrink-0">
+      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 shrink-0">
         <Clock3 size={12} /> Pending review
       </span>
     )
   }
   if (status === 'REJECTED') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 shrink-0">
+      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 shrink-0">
         <ShieldX size={12} /> Not approved
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground shrink-0">
+    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground shrink-0">
       Not verified
     </span>
   )
