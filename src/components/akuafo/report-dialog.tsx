@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import { CheckCircle2, Flag, Loader2, ShieldAlert } from 'lucide-react'
 import { api, ApiError } from '@/lib/api'
 import type { StringKey } from '@/lib/i18n'
@@ -189,7 +189,7 @@ export function ReportDialog({
                 <label htmlFor="report-details" className="text-sm font-medium">
                   {t('report_details_label')}
                 </label>
-                <span className="text-[11px] text-muted-foreground" aria-hidden="true">
+                <span className="text-xs text-muted-foreground" aria-hidden="true">
                   {details.length}/{DETAILS_MAX}
                 </span>
               </div>

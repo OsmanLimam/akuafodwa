@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { api, storeSessionToken } from '@/lib/api'
 import type { ApiUser } from '@/lib/types'
 import { useApp } from './store'
@@ -17,15 +18,22 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Mail, Lock, Eye, EyeOff, User, Phone, Sprout, ArrowLeftRight, Boxes, ShoppingBasket, Factory, UtensilsCrossed, Building2, Truck, Tag } from 'lucide-react'
 import { SELLER_TYPES } from '@/lib/types'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { cn } from '@/lib/utils'
+
+/* Icons for the "I am joining as…" role chips (order matches SELLER_TYPES). */
+const ROLE_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  FARMER: Sprout,
+  TRADER: ArrowLeftRight,
+  WHOLESALER: Boxes,
+  RETAILER: ShoppingBasket,
+  PROCESSOR: Factory,
+  RESTAURANT: UtensilsCrossed,
+  INSTITUTION: Building2,
+  LOGISTICS: Truck,
+  OTHER: Tag,
+}
 
 export function AuthDialog() {
   const {
@@ -57,41 +65,107 @@ export function AuthDialog() {
 
   return (
     <Dialog open={authOpen} onOpenChange={(v) => !v && closeAuth()}>
-      <DialogContent className="rounded-3xl sm:max-w-md overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-1.5 kente-stripes" aria-hidden="true" />
-        <DialogHeader className="pt-2">
-          <DialogTitle className="font-display text-2xl font-bold text-[#1B5E20] dark:text-[#EDF7EE]">
-            {authMode === 'login' ? t('welcome_back') : t('join_free')}
-          </DialogTitle>
-          <DialogDescription>
-            {authMode === 'login'
-              ? 'Sign in to make offers, manage listings and close deals.'
-              : 'Buy, sell and negotiate farm produce across all 16 regions of Ghana.'}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="rounded-3xl sm:max-w-md overflow-hidden p-0">
+        <div className="h-1.5 kente-stripes" aria-hidden="true" />
 
-        <Tabs value={authMode} onValueChange={(v) => setAuthMode(v as 'login' | 'register')}>
-          <TabsList className="w-full rounded-full bg-muted p-1">
-            <TabsTrigger value="login" className="flex-1 rounded-full data-[state=active]:bg-[#1B5E20] data-[state=active]:text-[#FFFDF5]">
-              {t('sign_in')}
-            </TabsTrigger>
-            <TabsTrigger value="register" className="flex-1 rounded-full data-[state=active]:bg-[#1B5E20] data-[state=active]:text-[#FFFDF5]">
-              {t('create_account')}
-            </TabsTrigger>
-          </TabsList>
+        <div className="px-6 pb-6 pt-5">
+          {/* Branded header */}
+          <div className="flex flex-col items-center gap-2 text-center">
+            <span className="relative h-14 w-14 overflow-hidden rounded-2xl ring-2 ring-[#FBC02D]/50 shadow-lg">
+              <Image src="/logo.svg" alt="AkuafoDwa logo" fill sizes="56px" className="object-cover" />
+            </span>
+            <span className="font-brand text-xl font-bold leading-none text-primary dark:text-[#EDF7EE]">
+              Akuafo<span className="italic text-[#FBC02D]">Dwa</span>
+            </span>
+          </div>
 
-          <TabsContent value="login" className="mt-2">
-            <LoginForm onSuccess={(user) => handleSuccess(user, false)} />
-          </TabsContent>
+          <DialogHeader className="mt-3 text-center sm:text-center">
+            <DialogTitle className="text-2xl font-bold tracking-tight text-foreground">
+              {authMode === 'login' ? t('welcome_back') : t('join_free')}
+            </DialogTitle>
+            <DialogDescription className="mx-auto max-w-xs">
+              {authMode === 'login'
+                ? 'Sign in to make offers, manage listings and close deals.'
+                : 'Buy, sell and negotiate farm produce across all 16 regions of Ghana.'}
+            </DialogDescription>
+          </DialogHeader>
 
-          <TabsContent value="register" className="mt-2">
-            <RegisterForm onSuccess={(user) => handleSuccess(user, true)} />
-          </TabsContent>
-        </Tabs>
+          <Tabs value={authMode} onValueChange={(v) => setAuthMode(v as 'login' | 'register')} className="mt-4">
+            <TabsList className="w-full rounded-full bg-muted p-1">
+              <TabsTrigger value="login" className="flex-1 rounded-full text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                {t('sign_in')}
+              </TabsTrigger>
+              <TabsTrigger value="register" className="flex-1 rounded-full text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                {t('create_account')}
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="login" className="mt-4">
+              <LoginForm onSuccess={(user) => handleSuccess(user, false)} />
+            </TabsContent>
+
+            <TabsContent value="register" className="mt-4">
+              <RegisterForm onSuccess={(user) => handleSuccess(user, true)} />
+            </TabsContent>
+          </Tabs>
+        </div>
       </DialogContent>
     </Dialog>
   )
 }
+
+/* ---------- Shared field primitives ---------- */
+
+function FieldIcon({ icon: Icon }: { icon: React.ComponentType<{ size?: number; className?: string }> }) {
+  return <Icon size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+}
+
+function PasswordField({
+  id,
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  minLength,
+  required,
+}: {
+  id: string
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+  autoComplete: string
+  minLength?: number
+  required?: boolean
+}) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="relative">
+      <FieldIcon icon={Lock} />
+      <Input
+        id={id}
+        type={show ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="mt-1.5 h-11 bg-background pl-10 pr-11"
+        autoComplete={autoComplete}
+        minLength={minLength}
+        required={required}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        className="absolute right-3 top-[calc(50%+3px)] -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={show ? 'Hide password' : 'Show password'}
+        aria-pressed={show}
+      >
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  )
+}
+
+/* ---------- Sign in ---------- */
 
 function LoginForm({ onSuccess }: { onSuccess: (u: ApiUser) => void }) {
   const { t } = useApp()
@@ -120,37 +194,40 @@ function LoginForm({ onSuccess }: { onSuccess: (u: ApiUser) => void }) {
     <form onSubmit={submit} className="space-y-4">
       <div>
         <Label htmlFor="li-email">{t('email')}</Label>
-        <Input
-          id="li-email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          className="mt-1.5 bg-background"
-          autoComplete="email"
-          required
-        />
+        <div className="relative">
+          <FieldIcon icon={Mail} />
+          <Input
+            id="li-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="mt-1.5 h-11 bg-background pl-10"
+            autoComplete="email"
+            required
+          />
+        </div>
       </div>
       <div>
         <Label htmlFor="li-pass">{t('password')}</Label>
-        <Input
+        <PasswordField
           id="li-pass"
-          type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="mt-1.5 bg-background"
+          onChange={setPassword}
+          placeholder="Your password"
           autoComplete="current-password"
           required
         />
       </div>
-      <Button type="submit" disabled={busy} className="h-11 w-full rounded-full bg-[#1B5E20] dark:bg-[#4CAF50] font-semibold text-[#FFFDF5] dark:text-[#071A0C] hover:bg-[#124116] dark:hover:bg-[#FFFDF5]">
+      <Button type="submit" disabled={busy} className="h-11 w-full rounded-full bg-primary font-semibold text-primary-foreground hover:bg-forest-deep text-[15px]">
         {busy ? <Loader2 size={16} className="mx-auto animate-spin" /> : t('sign_in')}
       </Button>
       <DemoHint onFill={(e, p) => { setEmail(e); setPassword(p) }} />
     </form>
   )
 }
+
+/* ---------- Create account ---------- */
 
 function RegisterForm({ onSuccess }: { onSuccess: (u: ApiUser) => void }) {
   const { t } = useApp()
@@ -188,36 +265,95 @@ function RegisterForm({ onSuccess }: { onSuccess: (u: ApiUser) => void }) {
     <form onSubmit={submit} className="space-y-4">
       <div>
         <Label htmlFor="rg-name">{t('full_name')}</Label>
-        <Input id="rg-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ama Serwaa" className="mt-1.5 bg-background" minLength={2} required />
+        <div className="relative">
+          <FieldIcon icon={User} />
+          <Input
+            id="rg-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Ama Serwaa"
+            className="mt-1.5 h-11 bg-background pl-10"
+            minLength={2}
+            required
+          />
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="rg-email">{t('email')}</Label>
-          <Input id="rg-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5 bg-background" autoComplete="email" required />
+          <div className="relative">
+            <FieldIcon icon={Mail} />
+            <Input
+              id="rg-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="mt-1.5 h-11 bg-background pl-10"
+              autoComplete="email"
+              required
+            />
+          </div>
         </div>
         <div>
           <Label htmlFor="rg-phone">{t('phone_number')} <span className="text-muted-foreground">(optional)</span></Label>
-          <Input id="rg-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="024 000 0000" className="mt-1.5 bg-background" />
+          <div className="relative">
+            <FieldIcon icon={Phone} />
+            <Input
+              id="rg-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="024 000 0000"
+              className="mt-1.5 h-11 bg-background pl-10"
+            />
+          </div>
         </div>
       </div>
+
       <div>
-        <Label htmlFor="rg-type">I am a... <span className="text-muted-foreground">(helps buyers trust you)</span></Label>
-        <Select value={sellerType} onValueChange={setSellerType}>
-          <SelectTrigger id="rg-type" className="mt-1.5 bg-background">
-            <SelectValue placeholder="Choose your role (optional)" />
-          </SelectTrigger>
-          <SelectContent>
-            {SELLER_TYPES.map((st) => (
-              <SelectItem key={st.value} value={st.value}>{st.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Label>I am joining as… <span className="text-muted-foreground">(helps buyers trust you)</span></Label>
+        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Seller type">
+          {SELLER_TYPES.map((st) => {
+            const Icon = ROLE_ICONS[st.value] ?? Tag
+            const selected = sellerType === st.value
+            return (
+              <button
+                key={st.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setSellerType(selected ? '' : st.value)}
+                className={cn(
+                  'flex flex-col items-center gap-1 rounded-xl border px-1 py-2.5 text-[11px] font-medium leading-tight transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  selected
+                    ? 'border-primary bg-[#E8F5E9] text-primary dark:border-[#6FBF73] dark:bg-[#1B3D24] dark:text-[#D7EED9]'
+                    : 'border-border bg-background text-muted-foreground hover:border-[#2E7D32]/50 hover:text-foreground'
+                )}
+              >
+                <Icon size={17} className={selected ? 'text-[#2E7D32] dark:text-[#6FBF73]' : 'text-muted-foreground/70'} />
+                {st.label}
+              </button>
+            )
+          })}
+        </div>
+        <p className="mt-1.5 text-xs text-muted-foreground">Tap again to skip — you can change this later.</p>
       </div>
+
       <div>
         <Label htmlFor="rg-pass">{t('password')}</Label>
-        <Input id="rg-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className="mt-1.5 bg-background" autoComplete="new-password" minLength={8} required />
+        <PasswordField
+          id="rg-pass"
+          value={password}
+          onChange={setPassword}
+          placeholder="At least 8 characters"
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
       </div>
-      <Button type="submit" disabled={busy} className="h-11 w-full rounded-full bg-[#1B5E20] dark:bg-[#4CAF50] font-semibold text-[#FFFDF5] dark:text-[#071A0C] hover:bg-[#124116] dark:hover:bg-[#FFFDF5]">
+
+      <Button type="submit" disabled={busy} className="h-11 w-full rounded-full bg-primary font-semibold text-primary-foreground hover:bg-forest-deep text-[15px]">
         {busy ? <Loader2 size={16} className="mx-auto animate-spin" /> : 'Create my free account'}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
