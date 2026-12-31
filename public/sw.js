@@ -5,7 +5,7 @@
  * - Immutable media (/uploads/, /icons/, logo): cache first.
  * - Everything else (bundles, APIs): passed straight through, untouched.
  */
-const VERSION = 'akuafo-v4'
+const VERSION = 'akuafo-v5'
 const MEDIA_CACHE = 'akuafo-media-v3'
 const PAGE_CACHE = 'akuafo-pages-v1'
 
@@ -35,7 +35,8 @@ function isMedia(url) {
   return (
     url.pathname.startsWith('/uploads/') ||
     url.pathname.startsWith('/icons/') ||
-    url.pathname === '/logo.png'
+    url.pathname === '/logo.png' ||
+    url.pathname === '/logo.svg'
   )
 }
 

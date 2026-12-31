@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AkuafoDwa">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E7D32"/>
+      <stop offset="1" stop-color="#1B5E20"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded green tile -->
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+
+  <!-- Handle -->
+  <path d="M196 216 C196 128 316 128 316 216" fill="none" stroke="#FBC02D" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- Weave detail (visible only at large sizes) -->
+  <path d="M170 306 Q256 324 342 306" fill="none" stroke="#A87600" stroke-width="10" stroke-linecap="round" opacity="0.4"/>
+  <path d="M176 352 Q256 368 336 352" fill="none" stroke="#A87600" stroke-width="10" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- Basket body -->
+  <path d="M150 244 L362 244 L340 380 Q336 410 306 410 H206 Q176 410 172 380 Z" fill="#FBC02D"/>
+
+  <!-- Rim -->
+  <rect x="122" y="210" width="268" height="34" rx="17" fill="#FBC02D"/>
+  <rect x="122" y="210" width="268" height="34" rx="17" fill="#A87600" opacity="0.18"/>
+</svg>

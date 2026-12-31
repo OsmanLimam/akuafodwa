@@ -7,8 +7,10 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
-  --font-display: var(--font-playfair);
-  --font-mono: var(--font-geist-mono);
+  /* Rebrand: one sans (Inter) carries the whole UI. The serif is reserved
+     for brand moments only — use the .font-brand utility below. */
+  --font-display: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -203,4 +205,10 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+/* Brand serif: ONLY for the wordmark, hero headline and the Sold stamp.
+   Everything else stays Inter for a clean, professional read. */
+.font-brand {
+  font-family: var(--font-playfair);
 }

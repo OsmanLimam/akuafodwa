@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Playfair_Display, Inter, Geist_Mono } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -15,11 +15,6 @@ const playfair = Playfair_Display({
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -48,11 +43,14 @@ const staticMetadata: Metadata = {
   applicationName: "AkuafoDwa",
   manifest: "/manifest.webmanifest",
   icons: {
-    // Versioned URL (?v=4) so browsers drop any previously cached favicon artwork
-    // (v3 was the old 187 KB favicon; v4 is the compressed 3 KB one).
-    icon: "/icons/favicon.png?v=4",
-    shortcut: "/icons/favicon.png?v=4",
-    apple: "/icons/apple-touch-icon.png?v=4",
+    // v5: the new simple-basket mark. SVG first (crisp at every size in
+    // modern browsers), PNG fallback for older setups (?v=5 busts caches).
+    icon: [
+      { url: "/icons/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon.png?v=5", sizes: "64x64", type: "image/png" },
+    ],
+    shortcut: "/icons/favicon.svg",
+    apple: "/icons/apple-touch-icon.png?v=5",
   },
   appleWebApp: {
     capable: true,
@@ -132,7 +130,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${playfair.variable} ${inter.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${playfair.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           {children}

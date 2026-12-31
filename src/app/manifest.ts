@@ -19,6 +19,20 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['business', 'shopping', 'food'],
     icons: [
       {
+        // v5 simple-basket mark. SVG is crisp at every size and Chrome honours
+        // it for installs; the PNGs below cover older webview/install surfaces.
+        src: '/icons/favicon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
+        purpose: 'any',
+      },
+      {
+        src: '/icons/favicon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
+        purpose: 'maskable',
+      },
+      {
         src: '/icons/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
