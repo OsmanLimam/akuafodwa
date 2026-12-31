@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { MapPin, Heart, Pin, Sprout } from 'lucide-react'
+import { MapPin, Heart, Pin, Sprout, BadgeCheck, Package } from 'lucide-react'
 import { api } from '@/lib/api'
 import { formatGHS, timeAgo } from '@/lib/constants'
 import { categoryColor } from '@/lib/category-colors'
 import type { ApiListing } from '@/lib/types'
 import { useApp } from './store'
+import { Stars } from './misc'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -109,6 +110,31 @@ export function ListingCard({
             </span>
           )}
         </div>
+        {/* Seller trust row: who is behind the stall, their verified badge and
+            completed-deal rating (the Amazon/eBay/Jumia card pattern). */}
+        <div className="mt-2 flex items-center gap-1.5 text-xs">
+          <span className="truncate text-muted-foreground">{listing.seller.name}</span>
+          {listing.seller.identityStatus === 'VERIFIED' && (
+            <span
+              className="inline-flex shrink-0 items-center gap-0.5 font-medium text-emerald-700 dark:text-emerald-300"
+              title="This seller completed identity verification with their Ghana Card."
+            >
+              <BadgeCheck size={13} aria-hidden="true" /> Verified
+            </span>
+          )}
+          {typeof listing.seller.ratingAvg === 'number' && (
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1">
+              <Stars value={listing.seller.ratingAvg} size={12} />
+              <span className="font-medium text-foreground/80">{listing.seller.ratingAvg.toFixed(1)}</span>
+            </span>
+          )}
+        </div>
+        {listing.minOrder !== null && listing.minOrder > 0 && (
+          <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <Package size={11} aria-hidden="true" className="shrink-0" />
+            Min. order {listing.minOrder} {listing.unit}
+          </p>
+        )}
         <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1 min-w-0">
             <MapPin size={13} className="shrink-0 text-[#2E7D32] dark:text-[#A3C4A8]" />

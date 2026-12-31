@@ -33,6 +33,24 @@ function sanitizeImages(input: unknown): string[] {
     .slice(0, 6)
 }
 
+// Seller trust signals for the listing cards: rating average + count per
+// seller. One grouped query for the whole page instead of one aggregate per
+// row. Only aggregate fields are attached — no contact details.
+async function sellerRatingMap(
+  sellerIds: string[]
+): Promise<Map<string, { avg: number | null; count: number }>> {
+  if (sellerIds.length === 0) return new Map()
+  const ratings = await db.review.groupBy({
+    by: ['sellerId'],
+    where: { sellerId: { in: sellerIds } },
+    _avg: { rating: true },
+    _count: true,
+  })
+  return new Map(
+    ratings.map((r) => [r.sellerId, { avg: r._avg.rating ?? null, count: r._count }])
+  )
+}
+
 export async function GET(req: NextRequest) {
   try {
     await ensureDatabaseReady()
@@ -62,7 +80,18 @@ export async function GET(req: NextRequest) {
           },
         },
       })
-      const listings = favs.map((f) => ({ ...f.listing, isFavorite: true }))
+      const ratingMap = await sellerRatingMap([
+        ...new Set(favs.map((f) => f.listing.seller.id)),
+      ])
+      const listings = favs.map((f) => ({
+        ...f.listing,
+        isFavorite: true,
+        seller: {
+          ...f.listing.seller,
+          ratingAvg: ratingMap.get(f.listing.seller.id)?.avg ?? null,
+          ratingCount: ratingMap.get(f.listing.seller.id)?.count ?? 0,
+        },
+      }))
       return NextResponse.json({ listings, total: listings.length, page: 1, pages: 1 })
     }
 
@@ -119,7 +148,16 @@ export async function GET(req: NextRequest) {
       favoriteIds = new Set(favs.map((f) => f.listingId))
     }
 
-    const listings = rows.map((r) => ({ ...r, isFavorite: favoriteIds.has(r.id) }))
+    const ratingMap = await sellerRatingMap([...new Set(rows.map((r) => r.seller.id))])
+    const listings = rows.map((r) => ({
+      ...r,
+      isFavorite: favoriteIds.has(r.id),
+      seller: {
+        ...r.seller,
+        ratingAvg: ratingMap.get(r.seller.id)?.avg ?? null,
+        ratingCount: ratingMap.get(r.seller.id)?.count ?? 0,
+      },
+    }))
     return NextResponse.json({
       listings,
       total,
